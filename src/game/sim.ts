@@ -1,4 +1,5 @@
-import type { GameState } from "./state";
+import { persistMemory, WEAPON_OPTIONS } from "./state";
+import type { GameState, WeaponId } from "./state";
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -27,6 +28,8 @@ export function updateState(state: GameState, dt: number): void {
     state.status = "锅炉过热：继续施压会熔毁装备";
   } else if (state.clarity < 30) {
     state.status = "理智正在漏气：你看见了不在地图上的门";
+  } else if (state.bossTrueNameKnown && !state.bossSpawned) {
+    state.status = "真名调查完成：首领的概念阶段出现裂缝";
   } else {
     state.status = state.bossSpawned ? "雾潮看守已经醒来" : "寻找码头深处的第二个钟声";
   }
@@ -35,9 +38,14 @@ export function updateState(state: GameState, dt: number): void {
 export function applyShotCost(state: GameState): void {
   const creed = state.creed;
   if (!creed) return;
-  state.steam = clamp(state.steam + creed.steamGain, 0, 100);
-  state.clarity = clamp(state.clarity - creed.clarityDrain, 0, 100);
+  const weapon = getWeapon(state.weaponId);
+  state.steam = clamp(state.steam + creed.steamGain + weapon.steamCost * 0.35, 0, 100);
+  state.clarity = clamp(state.clarity - creed.clarityDrain * (state.weaponId === "echo_carbine" ? 0.82 : 1), 0, 100);
   state.pollution = clamp(state.pollution + (creed.id === "truth" ? 1.8 : 0.45), 0, 100);
+}
+
+export function getWeapon(weaponId: WeaponId | null) {
+  return WEAPON_OPTIONS.find((weapon) => weapon.id === weaponId) ?? WEAPON_OPTIONS[0];
 }
 
 export function applyKillReward(state: GameState): void {
@@ -45,12 +53,15 @@ export function applyKillReward(state: GameState): void {
   const creed = state.creed;
   if (!creed) return;
   state.life = clamp(state.life + creed.killHeal, 0, 100);
-  state.pollution = clamp(state.pollution + 0.7, 0, 100);
+  state.pollution = clamp(state.pollution + (state.relicSchoolId === "occult" ? 1.05 : 0.7), 0, 100);
+  if (state.relicSchoolId === "mechanical") state.steam = clamp(state.steam + 3, 0, 100);
 }
 
 export function applyEventChoice(state: GameState, choice: string): void {
   state.eventSeen = true;
   state.eventChoice = choice;
+  const tag = choice === "open" ? "door_opened" : choice === "seal" ? "door_sealed" : "door_heard";
+  if (!state.eventTags.includes(tag)) state.eventTags.push(tag);
   if (choice === "open") {
     state.pollution = clamp(state.pollution + 22, 0, 100);
     state.clarity = clamp(state.clarity - 18, 0, 100);
@@ -65,4 +76,50 @@ export function applyEventChoice(state: GameState, choice: string): void {
     state.clarity = clamp(state.clarity + 4, 0, 100);
     state.cityMemory = "你贴近门缝倾听。第二个钟声从你的胸腔里响起。";
   }
+  state.cityMemoryLog.push(state.cityMemory);
+  persistMemory(state);
+}
+
+export function applyNodeChoice(state: GameState, nodeId: string): void {
+  state.nodeId = nodeId;
+  if (nodeId === "safehouse") {
+    state.mode = "safehouse";
+    state.status = "安全屋：煤气灯下有人替你保管一口气";
+    return;
+  }
+  if (nodeId === "archive") {
+    state.bossInvestigation += 1;
+    state.bossTrueNameKnown = true;
+    if (!state.eventTags.includes("boss_true_name")) state.eventTags.push("boss_true_name");
+    state.cityMemory = "档案馆给雾潮看守写下了真名：潮下的守门人。";
+    state.cityMemoryLog.push(state.cityMemory);
+    state.status = "真名调查完成：首领的概念阶段出现裂缝";
+    persistMemory(state);
+  } else if (nodeId === "workshop") {
+    state.steam = clamp(state.steam + 24, 0, 100);
+    state.pollution = clamp(state.pollution + 6, 0, 100);
+    state.status = "废料工坊：武器完成一次临时调谐";
+  } else {
+    state.status = "你跳过节点，直接向首领的潮声走去";
+  }
+  state.mode = "playing";
+}
+
+export function applySafehouseChoice(state: GameState, choice: string): void {
+  if (choice === "repair") {
+    state.life = clamp(state.life + 28, 0, 100);
+    state.clarity = clamp(state.clarity + 16, 0, 100);
+    state.steam = clamp(state.steam - 8, 0, 100);
+    state.eventTags.push("safehouse_repaired");
+    state.status = "伤口缝合完毕：安全屋的灯熄灭了一盏";
+  } else if (choice === "memory") {
+    state.clarity = clamp(state.clarity + 30, 0, 100);
+    state.pollution = clamp(state.pollution - 16, 0, 100);
+    state.cityMemory = "你把一段城市记忆交给安全屋保管。";
+    state.cityMemoryLog.push(state.cityMemory);
+    state.eventTags.push("memory_deposited");
+    state.status = "记忆已寄存：你暂时不必成为自己的证人";
+  }
+  persistMemory(state);
+  state.mode = "playing";
 }

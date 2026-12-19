@@ -27,8 +27,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
-      - name: Build
-        run: npm run build
+      - name: Build and smoke QA
+        run: npm run qa
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

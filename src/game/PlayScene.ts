@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { applyEventChoice, applyKillReward, applyShotCost, clamp, updateState } from "./sim";
+import { applyEventChoice, applyKillReward, applyNodeChoice, applySafehouseChoice, applyShotCost, clamp, getWeapon, updateState } from "./sim";
 import type { GameState } from "./state";
 
 interface Enemy {
@@ -175,10 +175,11 @@ export class PlayScene extends Phaser.Scene {
     if (this.gameState.mode !== "playing" || this.time.now - this.lastShot < 180) return;
     this.lastShot = this.time.now;
     applyShotCost(this.gameState);
+    const weapon = getWeapon(this.gameState.weaponId);
     const angle = Phaser.Math.Angle.Between(this.player.x, this.player.y, targetX, targetY);
-    const speed = 430;
-    const body = this.add.circle(this.player.x, this.player.y, 4, 0xe2c281).setDepth(2);
-    this.projectiles.push({ body, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, damage: 20 * (this.gameState.creed?.damageMultiplier ?? 1), life: 1.4 });
+    const speed = this.gameState.weaponId === "echo_carbine" ? 500 : 430;
+    const body = this.add.circle(this.player.x, this.player.y, this.gameState.weaponId === "pressure_pistol" ? 5 : 3, this.gameState.weaponId === "pressure_pistol" ? 0xe2c281 : 0x6fc8c1).setDepth(2);
+    this.projectiles.push({ body, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, damage: 20 * (this.gameState.creed?.damageMultiplier ?? 1) * weapon.damageMultiplier, life: this.gameState.weaponId === "echo_carbine" ? 1.65 : 1.4 });
   }
 
   private updateProjectiles(dt: number): void {
@@ -279,12 +280,13 @@ export class PlayScene extends Phaser.Scene {
 
   private spawnBoss(): void {
     this.gameState.bossSpawned = true;
-    const hp = this.gameState.eventChoice === "open" ? 930 : this.gameState.eventChoice === "seal" ? 660 : 780;
+    const baseHp = this.gameState.eventChoice === "open" ? 930 : this.gameState.eventChoice === "seal" ? 660 : 780;
+    const hp = Math.round(baseHp * (this.gameState.bossTrueNameKnown ? 0.72 : 1));
     const body = this.add.circle(480, 120, 31, 0x9f4a67).setDepth(2);
     body.setStrokeStyle(2, 0xf2c071, 0.9);
     this.enemies.push({ body, hp, maxHp: hp, speed: 35, radius: 31, boss: true, kind: "boss", touchDamage: 6, flash: 0, phase: 1 });
     this.spawnImpact(480, 120, 0x9f4a67, 76);
-    this.gameState.status = "雾潮看守已经醒来：先活过它的第一口气";
+    this.gameState.status = this.gameState.bossTrueNameKnown ? "真名已揭示：雾潮看守的概念阶段出现裂缝" : "雾潮看守已经醒来：先活过它的第一口气";
   }
 
   private handleAutoEvents(): void {
@@ -327,8 +329,18 @@ export class PlayScene extends Phaser.Scene {
 
   public chooseEvent(choice: string): void {
     applyEventChoice(this.gameState, choice);
-    this.gameState.mode = "playing";
-    this.gameState.status = "你继续深入烟潮码头";
+    this.gameState.mode = "map";
+    this.gameState.status = "节点地图展开：决定用什么方式接近首领";
+    this.emitState();
+  }
+
+  public chooseNode(nodeId: string): void {
+    applyNodeChoice(this.gameState, nodeId);
+    this.emitState();
+  }
+
+  public chooseSafehouse(choice: string): void {
+    applySafehouseChoice(this.gameState, choice);
     this.emitState();
   }
 

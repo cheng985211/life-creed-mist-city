@@ -67,6 +67,26 @@ export interface RelicDefinition {
   drawback: string;
 }
 
+export interface WeaponDefinition {
+  id: string;
+  name: string;
+  family: "ranged" | "melee";
+  attackVerb: string;
+  baseDamage: number;
+  heatCost: number;
+  ritual: string;
+  upgradePath: string[];
+}
+
+export interface RelicArchetypeDefinition {
+  id: string;
+  name: string;
+  core: string;
+  synergy: string;
+  drawback: string;
+  relicIds: string[];
+}
+
 export interface BossDefinition {
   id: string;
   name: string;
@@ -74,6 +94,10 @@ export interface BossDefinition {
   bodyPhase: string;
   conceptPhase: string;
   truthKey: string;
+  trueName: string;
+  conceptStages: Array<{ name: string; trigger: string; weakness: string; consequence: string }>;
+  investigationClues: string[];
+  investigationReward: string;
 }
 
 export interface EventDefinition {
@@ -180,12 +204,102 @@ export const RELICS: RelicDefinition[] = [
   { id: "survivors_thread", name: "幸存者的线", family: "identity", effect: "每救下一个 NPC，治疗效果提高", drawback: "无法主动放弃护送事件" },
 ];
 
+export const WEAPONS: WeaponDefinition[] = [
+  {
+    id: "brass_repeater",
+    name: "黄铜连发器",
+    family: "ranged",
+    attackVerb: "三发蒸汽弹",
+    baseDamage: 20,
+    heatCost: 3,
+    ritual: "过压齐射：短时间内将下一轮射击变成穿透弹",
+    upgradePath: ["加长弹簧", "双腔锅炉", "白热膛线"],
+  },
+  {
+    id: "tide_harpoon",
+    name: "潮汐鱼叉",
+    family: "melee",
+    attackVerb: "回收距离并钉住目标",
+    baseDamage: 32,
+    heatCost: 5,
+    ritual: "锚定潮汐：把范围内的敌人拉到同一条伤害线上",
+    upgradePath: ["倒刺钩", "盐蚀链", "海底脊柱"],
+  },
+];
+
+export const RELIC_ARCHETYPES: RelicArchetypeDefinition[] = [
+  {
+    id: "pressure_engine",
+    name: "压力引擎流派",
+    core: "以蒸汽压力换取移动和爆发伤害",
+    synergy: "黄铜肺叶 + 发条心脏会在冲刺后形成过压连击",
+    drawback: "压力过高时理智会持续燃烧",
+    relicIds: ["brass_lung", "clockwork_heart"],
+  },
+  {
+    id: "witness_choir",
+    name: "见证合唱流派",
+    core: "调查和事件标签会转化为控制与预知",
+    synergy: "盐封之眼 + 湿圣典会在低理智时揭开隐藏事件",
+    drawback: "知道得越多，污染上升越快",
+    relicIds: ["salted_eye", "wet_scripture"],
+  },
+  {
+    id: "borrowed_body",
+    name: "借身者流派",
+    core: "用死亡和 NPC 关系换取额外生命",
+    synergy: "借来的名字 + 幸存者的线会让失败保留一次构筑",
+    drawback: "城市会逐渐把你认成失踪者",
+    relicIds: ["borrowed_name", "survivors_thread"],
+  },
+];
+
 export const BOSSES: BossDefinition[] = [
-  { id: "tide_warden", name: "雾潮看守", title: "站在海面下的守门人", bodyPhase: "潮湿的机械巨人", conceptPhase: "所有被城市遗忘的名字", truthKey: "码头曾经是一座坟墓" },
-  { id: "boiler_saint", name: "锅炉圣徒", title: "把工厂当作教堂的人", bodyPhase: "高压铸铁与火焰", conceptPhase: "效率本身开始祈祷", truthKey: "城市用工人的寿命供能" },
-  { id: "index_eater", name: "索引吞食者", title: "档案馆里唯一不属于任何目录的东西", bodyPhase: "多页组成的水下巨口", conceptPhase: "没有被记录的历史", truthKey: "第一次重置发生在建城以前" },
-  { id: "hourglass_king", name: "沙漏王", title: "把明天收进袖口的人", bodyPhase: "逆向行走的钟塔君王", conceptPhase: "所有可能的你", truthKey: "主角曾经主动选择过循环" },
-  { id: "the_unmeasured", name: "不可测者", title: "天穹外侧的注视", bodyPhase: "无法完成的轮廓", conceptPhase: "测量行为本身", truthKey: "沉眠引擎不是机器，而是一种请求" },
+  {
+    id: "tide_warden", name: "雾潮看守", title: "站在海面下的守门人", bodyPhase: "潮湿的机械巨人", conceptPhase: "所有被城市遗忘的名字", truthKey: "码头曾经是一座坟墓", trueName: "第十三个泊位",
+    conceptStages: [
+      { name: "借名", trigger: "污染达到 35%", weakness: "贴近倾听事件标签", consequence: "召唤失踪者的回声" },
+      { name: "无港", trigger: "生命低于 40%", weakness: "盐灯占卜或调查真名", consequence: "所有出口短暂重排" },
+    ],
+    investigationClues: ["码头工资单上有第十三个名字", "老吊机只在退潮时指向水下", "失踪者的尸体都带着同一枚铆钉"],
+    investigationReward: "首领第一阶段的移动速度降低，并解锁“潮汐鱼叉”锚定效果",
+  },
+  {
+    id: "boiler_saint", name: "锅炉圣徒", title: "把工厂当作教堂的人", bodyPhase: "高压铸铁与火焰", conceptPhase: "效率本身开始祈祷", truthKey: "城市用工人的寿命供能", trueName: "最后一班工",
+    conceptStages: [
+      { name: "计件", trigger: "击杀数达到 8", weakness: "保留工人标签", consequence: "首领按玩家击杀数获得护盾" },
+      { name: "加班", trigger: "蒸汽压力超过 80", weakness: "过压齐射", consequence: "场地边缘喷出灼热蒸汽" },
+    ],
+    investigationClues: ["工厂钟声比城市钟声快一拍", "每张工资单都少算一天寿命", "圣徒胸腔里藏着一枚工牌"],
+    investigationReward: "首领概念阶段会暴露胸腔弱点，击破后蒸汽压力上限提高",
+  },
+  {
+    id: "index_eater", name: "索引吞食者", title: "档案馆里唯一不属于任何目录的东西", bodyPhase: "多页组成的水下巨口", conceptPhase: "没有被记录的历史", truthKey: "第一次重置发生在建城以前", trueName: "空白页脚",
+    conceptStages: [
+      { name: "删节", trigger: "调查线索达到 2", weakness: "夜卷守藏的回读", consequence: "随机移除一个事件选项" },
+      { name: "目录外", trigger: "理智低于 30%", weakness: "白噪合唱沉默", consequence: "敌人从已被删除的房间出现" },
+    ],
+    investigationClues: ["馆藏目录没有第一页", "水下文字会避开自己的名字", "所有管理员都记得一场不存在的火灾"],
+    investigationReward: "获得一次改写事件选择的机会，并让首领少召唤一轮敌人",
+  },
+  {
+    id: "hourglass_king", name: "沙漏王", title: "把明天收进袖口的人", bodyPhase: "逆向行走的钟塔君王", conceptPhase: "所有可能的你", truthKey: "主角曾经主动选择过循环", trueName: "未抵达的明天",
+    conceptStages: [
+      { name: "借日", trigger: "事件选择为 listen", weakness: "钟债经纪路线", consequence: "首领重置最近一次伤害" },
+      { name: "回返", trigger: "首领生命低于 34%", weakness: "零数算式改写", consequence: "场上所有投射物倒流" },
+    ],
+    investigationClues: ["钟塔里有一扇只向昨天开启的门", "主角的脚印早于主角出现", "每个沙粒都刻着一个未发生的日期"],
+    investigationReward: "获得一次死亡回溯，并令首领第三阶段无法恢复生命",
+  },
+  {
+    id: "the_unmeasured", name: "不可测者", title: "天穹外侧的注视", bodyPhase: "无法完成的轮廓", conceptPhase: "测量行为本身", truthKey: "沉眠引擎不是机器，而是一种请求", trueName: "刻度之外",
+    conceptStages: [
+      { name: "偏差", trigger: "污染达到 70%", weakness: "空日观测的强光", consequence: "HUD 数值短暂失真" },
+      { name: "请求", trigger: "保留至少 3 条真相", weakness: "拒绝调查真名", consequence: "首领尝试直接结束本局" },
+    ],
+    investigationClues: ["星骸的阴影先于星骸抵达", "测量仪器都少了同一个刻度", "沉眠引擎会回答没有问出口的问题"],
+    investigationReward: "解锁终局区域的隐藏结局，并允许一次无污染胜利结算",
+  },
 ];
 
 export const EVENT_DECK: EventDefinition[] = [
@@ -195,6 +309,10 @@ export const EVENT_DECK: EventDefinition[] = [
   { id: "dream_auction", title: "梦里的拍卖会", tags: ["dream", "pollution"], choices: [{ label: "买下童年", consequence: "获得强力遗物，污染大幅增加" }, { label: "竞拍别人的明天", consequence: "改变下一幕 Boss 形态" }] },
   { id: "clock_beggar", title: "讨要时间的钟匠", tags: ["time", "debt"], choices: [{ label: "给他一分钟", consequence: "下一次精英战暂停五秒" }, { label: "问他要回报", consequence: "获得隐藏地图，但欠下时间债" }] },
   { id: "organ_market", title: "黄铜下城的器官市场", tags: ["body", "faction"], choices: [{ label: "购买新肺", consequence: "提高压力上限，理智缓慢下降" }, { label: "释放笼中人", consequence: "获得自治者援军" }] },
+  { id: "rain_of_teeth", title: "下着牙齿的雨", tags: ["weather", "body", "pollution"], choices: [{ label: "张伞收集", consequence: "获得骨质材料，污染增加" }, { label: "让它落在身上", consequence: "生命上限提高，但下一次伤害会留下伤口" }] },
+  { id: "sleepless_switchman", title: "不肯入睡的扳道工", tags: ["rail", "time", "witness"], choices: [{ label: "替他扳道", consequence: "开放一条安全路线，欠下时间债" }, { label: "问他终点", consequence: "获得首领线索，但吸引一波追猎者" }] },
+  { id: "counterfeit_sun", title: "黄铜太阳的伪造品", tags: ["light", "faction", "truth"], choices: [{ label: "点亮它", consequence: "清除部分污染，理智持续消耗" }, { label: "砸碎它", consequence: "获得棱镜碎片，下一次事件会出现第三个选项" }] },
+  { id: "last_passenger", title: "最后一名乘客", tags: ["identity", "debt", "memory"], choices: [{ label: "替他下车", consequence: "保留一条城市记忆并恢复生命" }, { label: "让他继续坐", consequence: "获得隐藏地图，但下一幕敌人会携带你的名字" }] },
 ];
 
-export const GAME_CONTENT = { regions: REGIONS, schools: SCHOOLS, factions: FACTIONS, relics: RELICS, bosses: BOSSES, events: EVENT_DECK };
+export const GAME_CONTENT = { regions: REGIONS, schools: SCHOOLS, factions: FACTIONS, relics: RELICS, relicArchetypes: RELIC_ARCHETYPES, weapons: WEAPONS, bosses: BOSSES, events: EVENT_DECK };

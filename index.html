@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090b10" />
+    <meta name="description" content="《人生信条：雾都回响》蒸汽朋克宇宙恐怖动作肉鸽。选择序列、调查真名、穿过钟雾城。" />
     <title>人生信条：雾都回响 · 垂直切片</title>
   </head>
   <body>
@@ -22,6 +23,7 @@
         </div>
         <div class="hud-bottomline">
           <span id="creed-label">未立下信条</span>
+          <span id="loadout-label">未配置武器与遗物流派</span>
           <span id="run-stats">击杀 0 · 首领未唤醒</span>
           <span id="status-label">等待记录员醒来</span>
         </div>
@@ -35,6 +37,17 @@
           <select id="sequence-select" aria-label="选择序列"></select>
           <small id="sequence-hint">选择一条能力与代价绑定的登神阶梯。</small>
         </label>
+        <div class="loadout-grid">
+          <label class="sequence-picker" for="weapon-select">
+            <span>选择武器</span>
+            <select id="weapon-select" aria-label="选择武器"></select>
+          </label>
+          <label class="sequence-picker" for="relic-school-select">
+            <span>选择遗物流派</span>
+            <select id="relic-school-select" aria-label="选择遗物流派"></select>
+          </label>
+        </div>
+        <p id="memory-summary" class="memory-summary"></p>
         <div id="creed-options" class="creed-grid"></div>
         <p class="controls">点选一张信条卡片立即开始 · 也可以按 1 / 2 / 3 · WASD 移动 · 鼠标瞄准 · 左键射击 · Space 冲刺</p>
       </section>
@@ -43,6 +56,18 @@
         <h2>门后传来第二个钟声</h2>
         <p>铁门没有锁。门缝里流出冷蓝色的雾，像有人在里面呼吸。</p>
         <div id="event-options" class="event-grid"></div>
+      </section>
+      <section id="node-panel" class="modal-shell hidden">
+        <div class="panel-eyebrow">节点地图 · 烟潮码头</div>
+        <h2>选择下一处回响</h2>
+        <p>事件留下的标签改变了路线。你可以修复自己、调查首领，或直接把风险带进雾里。</p>
+        <div id="node-options" class="event-grid"></div>
+      </section>
+      <section id="safehouse-panel" class="modal-shell hidden">
+        <div class="panel-eyebrow">安全屋 · 煤气灯还亮着</div>
+        <h2>把一部分自己留在这里</h2>
+        <p>安全屋只会在这一局停留一次。离开后，首领会立刻进入城市的视野。</p>
+        <div id="safehouse-options" class="event-grid"></div>
       </section>
       <section id="end-panel" class="modal-shell hidden">
         <div class="panel-eyebrow" id="end-eyebrow">城市记忆已写入</div>

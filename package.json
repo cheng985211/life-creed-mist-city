@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "qa": "npm run build && node scripts/qa-smoke.mjs",
     "preview": "vite preview",
     "build:pages": "tsc -b && vite build --base=/life-creed-mist-city/"
   },
