@@ -6,7 +6,29 @@ export type RegionId =
   | "astral_drydock";
 
 export type FactionId = "brass_union" | "silent_star" | "free_foundry" | "fog_autonomy";
-export type SchoolId = "boiler" | "echo" | "white_noise" | "dream_tide" | "fleshcraft" | "zero_calculus";
+export type SchoolId =
+  | "boiler"
+  | "echo"
+  | "white_noise"
+  | "dream_tide"
+  | "fleshcraft"
+  | "zero_calculus"
+  | "iron_census"
+  | "salt_oracle"
+  | "glass_chorus"
+  | "ember_hunt"
+  | "clock_broker"
+  | "fog_cartographer"
+  | "grave_machinist"
+  | "hollow_sun"
+  | "vein_chemist"
+  | "storm_herald"
+  | "night_librarian"
+  | "mirror_surgeon"
+  | "abyss_diver"
+  | "signal_priest"
+  | "cinder_judge"
+  | "star_wright";
 
 export interface RegionDefinition {
   id: RegionId;
@@ -24,8 +46,10 @@ export interface SchoolDefinition {
   id: SchoolId;
   name: string;
   combatVerb: string;
+  core: string;
   price: string;
   starterSkill: string;
+  stages: string[];
 }
 
 export interface FactionDefinition {
@@ -114,13 +138,31 @@ export const REGIONS: RegionDefinition[] = [
 ];
 
 export const SCHOOLS: SchoolDefinition[] = [
-  { id: "boiler", name: "锅炉术", combatVerb: "蓄压、喷射、过热", price: "技能会逐渐熔毁装备", starterSkill: "蒸汽冲拳" },
-  { id: "echo", name: "回声测绘", combatVerb: "标记、折叠、回响", price: "地图会记录你的脚步", starterSkill: "折返坐标" },
-  { id: "white_noise", name: "白噪合唱", combatVerb: "沉默、共振、预知", price: "听见的越多，越难分辨距离", starterSkill: "无声祷告" },
-  { id: "dream_tide", name: "梦潮术", combatVerb: "投影、延迟、实体化", price: "幻觉可能替你做出选择", starterSkill: "梦中替身" },
-  { id: "fleshcraft", name: "血肉工艺", combatVerb: "改造、吞食、重构", price: "身体会保留敌人的特征", starterSkill: "临时肢体" },
-  { id: "zero_calculus", name: "零数算式", combatVerb: "暂停、概率、抹除", price: "每次重写都牺牲一段记忆", starterSkill: "不可能的角度" },
+  { id: "boiler", name: "锅炉术", combatVerb: "蓄压、喷射、过热", core: "压力越高，攻击越凶猛", price: "技能会逐渐熔毁装备", starterSkill: "蒸汽冲拳", stages: ["锅炉拾荒者", "压力学徒", "蒸汽拳手", "过热工程师", "余烬行者", "熔炉司炉", "灰烬心脏前兆", "灰烬心脏", "无烟引擎"] },
+  { id: "echo", name: "回声测绘", combatVerb: "标记、折叠、回响", core: "攻击会在标记者身后折返", price: "地图会记录你的脚步", starterSkill: "折返坐标", stages: ["街角听差", "回声抄写员", "折线测绘师", "迷宫校准员", "声纹猎手", "回返领航者", "城市回响", "无面地图", "终点的回声"] },
+  { id: "white_noise", name: "白噪合唱", combatVerb: "沉默、共振、预知", core: "沉默敌方技能并积攒共振", price: "听见的越多，越难分辨距离", starterSkill: "无声祷告", stages: ["静默听众", "噪点抄经人", "白噪歌者", "共振指挥", "寂静审校", "群声牧者", "无声圣坛", "白昼耳膜", "终末合唱"] },
+  { id: "dream_tide", name: "梦潮术", combatVerb: "投影、延迟、实体化", core: "把下一次伤害延迟成可操纵的梦影", price: "幻觉可能替你做出选择", starterSkill: "梦中替身", stages: ["浅眠拾梦者", "雾中织梦人", "潮汐投影师", "梦境驯兽师", "半醒剧作家", "梦潮领主", "无月睡海", "众梦之眼", "醒来以前"] },
+  { id: "fleshcraft", name: "血肉工艺", combatVerb: "改造、吞食、重构", core: "吸收敌方特征，短暂改变身体形态", price: "身体会保留敌人的特征", starterSkill: "临时肢体", stages: ["骨针学徒", "缝合修补匠", "血肉铸形者", "器官织工", "活体锻造师", "群体构造者", "无名胚胎", "红色圣像", "自我之外"] },
+  { id: "zero_calculus", name: "零数算式", combatVerb: "暂停、概率、抹除", core: "把一次必然结果改写成未知", price: "每次重写都牺牲一段记忆", starterSkill: "不可能的角度", stages: ["账房见习生", "零点抄算员", "概率拆解者", "悖论校对师", "空值演算家", "无穷收束者", "未定义之门", "零号结论", "不可计算者"] },
+  { id: "iron_census", name: "铁律点名", combatVerb: "契约、锁定、反制", core: "给敌人写下铁律，触犯时受到反噬", price: "违约会把伤害转回自身", starterSkill: "铸铁誓约", stages: ["工牌记录员", "条款铸字师", "铁律点名者", "契约执事", "反制监察官", "城市法典官", "无情印章", "终条裁缝", "铁律本身"] },
+  { id: "salt_oracle", name: "盐灯占卜", combatVerb: "预兆、净化、窥见", core: "提前看见房间危险并净化污染", price: "看见未来会失去一部分当下", starterSkill: "盐灯预兆", stages: ["盐粒收集员", "灯芯读兆者", "潮汐占卜师", "白盐祭礼官", "未来剥片师", "盲眼预言家", "盐海天平", "无昼神谕", "最后一盏灯"] },
+  { id: "glass_chorus", name: "玻璃和声", combatVerb: "折射、分身、共鸣", core: "制造玻璃分身分担攻击并复制技能", price: "分身承受的裂伤会回到本体", starterSkill: "棱镜替身", stages: ["玻璃擦拭工", "碎光调音师", "棱镜歌手", "折射造像师", "七面合唱", "晶体司仪", "透明群星", "碎镜王座", "没有倒影的人"] },
+  { id: "ember_hunt", name: "灰烬猎迹", combatVerb: "灼烧、追踪、标猎", core: "点燃敌人的痕迹，追击会造成额外伤害", price: "火痕会暴露你的位置", starterSkill: "余烬标枪", stages: ["烟囱跑腿者", "火星追猎手", "灰烬猎人", "焦痕剥皮师", "熔线追踪官", "焚迹游侠", "无风火场", "灰冠猎王", "余烬归处"] },
+  { id: "clock_broker", name: "钟债经纪", combatVerb: "借时、加速、追债", core: "借来未来时间，短时间连续行动", price: "时间债会在结算时追讨", starterSkill: "借秒票据", stages: ["钟面跑腿人", "秒针掮客", "钟债经纪人", "时差放贷者", "午刻收账官", "逆时债主", "无息空档", "永夜账本", "所有明天"] },
+  { id: "fog_cartographer", name: "雾脉导航", combatVerb: "改图、穿雾、寻路", core: "重画房间连接，寻找安全路线和隐藏出口", price: "迷雾会吞掉一条安全路", starterSkill: "雾线罗盘", stages: ["码头指路童", "雾巷抄图员", "雾脉导航员", "反向测路师", "迷失边界官", "无路绘图者", "雾之脊柱", "城市盲区", "没有地图的港口"] },
+  { id: "grave_machinist", name: "墓炉机械", combatVerb: "召回、拼装、遗骸", core: "把倒下的敌人拼成短暂的机械伙伴", price: "死者噪音会降低理智", starterSkill: "遗骸起重机", stages: ["坟场拆件工", "旧机修补匠", "墓炉机械师", "遗骸装配官", "死火维护者", "群骸总工", "地下车间", "万骨机房", "会记得你的机器"] },
+  { id: "hollow_sun", name: "空日观测", combatVerb: "光蚀、灼照、领域", core: "以强光削弱敌人，同时压低自身防御", price: "光照越强，身体越脆弱", starterSkill: "空日闪烁", stages: ["灯塔看守童", "日蚀观测员", "空日观测者", "光谱剥离师", "白昼献身者", "空穹瞭望官", "无影正午", "太阳空腔", "光的另一面"] },
+  { id: "vein_chemist", name: "静脉炼金", combatVerb: "药剂、转化、沸腾", core: "把生命、理智和压力调成可饮用的药剂", price: "药效可能在入口后随机变质", starterSkill: "三色试剂", stages: ["瓶底清洗工", "蒸馏学徒", "静脉炼金师", "体液配方师", "活血化验官", "无瓶药王", "红银蒸馏塔", "人体实验室", "沸腾的自我"] },
+  { id: "storm_herald", name: "雷鸣宣告", combatVerb: "电弧、链击、惊雷", core: "电弧在相邻目标间跳跃并短暂麻痹", price: "雷声会招来额外敌人", starterSkill: "宣告电弧", stages: ["铜线送报员", "雨幕放电工", "雷鸣宣告者", "闪电编钟师", "风暴传令官", "天穹导体", "雷云神经", "万伏王冠", "风暴说出名字"] },
+  { id: "night_librarian", name: "夜卷守藏", combatVerb: "检索、封存、回读", core: "从已发生的事件中检索一次额外选择", price: "读档会抹去一条关键线索", starterSkill: "借页回读", stages: ["夜班搬书工", "目录抄写员", "夜卷守藏人", "缺页修复师", "记忆编目官", "黑书馆长", "无灯阅览室", "活页书库", "书脊之后"] },
+  { id: "mirror_surgeon", name: "镜骨外科", combatVerb: "镜像、切割、替身", core: "切出镜像替身，替你承受一次致命伤", price: "镜像破碎时本体会同步受伤", starterSkill: "镜骨替身", stages: ["镜片缝补工", "银线外科徒", "镜骨外科师", "倒影解剖者", "双生主刀", "镜室院长", "无脸手术台", "裂界白衣", "谁在镜后"] },
+  { id: "abyss_diver", name: "深渊潜航", combatVerb: "下潜、蓄压、爆发", core: "越接近深渊，攻击和护盾越强", price: "离开深域会失去部分护甲", starterSkill: "深压脉冲", stages: ["水井潜工", "黑潮潜航员", "深渊潜航者", "沉压测量师", "海沟爆破手", "底层领航官", "无光海床", "深蓝心室", "海面以下的天空"] },
+  { id: "signal_priest", name: "信号祭仪", combatVerb: "广播、召唤、调频", core: "广播诵文呼唤援军，也能干扰敌方意志", price: "信号会暴露所有房间的位置", starterSkill: "短波祷文", stages: ["天线清洁工", "灯塔传讯徒", "信号祭司", "频段唱诵师", "远距召唤官", "群塔广播者", "城市耳朵", "全域祷频", "有人在接听"] },
+  { id: "cinder_judge", name: "余烬裁判", combatVerb: "罪痕、审判、处决", core: "为敌人积累罪痕，达到阈值可直接处决", price: "审判失误会误伤盟友和道具", starterSkill: "灰印判决", stages: ["炉边书记员", "灰印检察官", "余烬裁判官", "罪痕量刑师", "高炉陪审长", "无赦执刑官", "黑灰法庭", "终审火炬", "判决不需要人"] },
+  { id: "star_wright", name: "星骸铸造", combatVerb: "重力、锻造、星屑", core: "锻造星骸武器，改变敌人与房间的重力", price: "星骸会持续改写房间布局", starterSkill: "微星锤击", stages: ["天台拾星童", "陨铁锻工", "星骸铸造师", "引力刻纹匠", "轨道熔铸官", "星环铁匠", "坠星炉心", "无重王座", "铸造一颗太阳"] },
 ];
+
+export const SEQUENCE_BY_ID = Object.fromEntries(SCHOOLS.map((school) => [school.id, school])) as Record<SchoolId, SchoolDefinition>;
 
 export const FACTIONS: FactionDefinition[] = [
   { id: "brass_union", name: "黄铜工盟", promise: "给你稳定的机械和可靠的工资", price: "要求你把效率放在人命之前" },

@@ -2,7 +2,9 @@ import Phaser from "phaser";
 import "./style.css";
 import { PlayScene } from "./game/PlayScene";
 import { CREEDS, createInitialState } from "./game/state";
+import { SCHOOLS, SEQUENCE_BY_ID } from "./game/content";
 import type { CreedId, GameState } from "./game/state";
+import type { SchoolId } from "./game/content";
 
 const state = createInitialState();
 const gameRoot = document.querySelector<HTMLDivElement>("#game-root")!;
@@ -10,6 +12,8 @@ const startPanel = document.querySelector<HTMLElement>("#start-panel")!;
 const eventPanel = document.querySelector<HTMLElement>("#event-panel")!;
 const endPanel = document.querySelector<HTMLElement>("#end-panel")!;
 const creedOptions = document.querySelector<HTMLDivElement>("#creed-options")!;
+const sequenceSelect = document.querySelector<HTMLSelectElement>("#sequence-select")!;
+const sequenceHint = document.querySelector<HTMLElement>("#sequence-hint")!;
 const eventOptions = document.querySelector<HTMLDivElement>("#event-options")!;
 const endTitle = document.querySelector<HTMLElement>("#end-title")!;
 const endCopy = document.querySelector<HTMLElement>("#end-copy")!;
@@ -49,6 +53,18 @@ const game = new Phaser.Game({
 void game;
 bindTouchControls();
 
+SCHOOLS.forEach((school) => {
+  const option = document.createElement("option");
+  option.value = school.id;
+  option.textContent = school.name + " · " + school.starterSkill;
+  sequenceSelect.appendChild(option);
+});
+sequenceSelect.addEventListener("change", () => {
+  const school = SEQUENCE_BY_ID[sequenceSelect.value as SchoolId];
+  sequenceHint.textContent = school ? `${school.core}。代价：${school.price}` : "选择一条能力与代价绑定的登神阶梯。";
+});
+sequenceSelect.dispatchEvent(new Event("change"));
+
 CREEDS.forEach((creed) => {
   const button = document.createElement("button");
   button.className = "creed-card";
@@ -78,9 +94,12 @@ CREEDS.forEach((creed) => {
 
 function startRun(creedId: CreedId): void {
   const creed = CREEDS.find((item) => item.id === creedId)!;
+  const sequenceId = sequenceSelect.value as SchoolId;
+  const sequence = SEQUENCE_BY_ID[sequenceId];
   state.creed = creed;
+  state.sequenceId = sequenceId;
   state.mode = "playing";
-  state.status = "你在旧吊机区醒来";
+  state.status = `${sequence.name} · ${sequence.starterSkill}已准备`;
   startPanel.classList.add("hidden");
   playScene.scene.restart();
 }
@@ -216,7 +235,8 @@ function updateHud(next: GameState): void {
   pollutionFill.style.width = `${next.pollution}%`;
   const seconds = Math.floor(next.elapsed);
   runClock.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  creedLabel.textContent = next.creed ? `信条：${next.creed.name}` : "未立下信条";
+  const sequence = next.sequenceId ? SEQUENCE_BY_ID[next.sequenceId] : null;
+  creedLabel.textContent = next.creed ? `信条：${next.creed.name}${sequence ? ` · 序列：${sequence.name}` : ""}` : "未立下信条";
   runStats.textContent = next.bossDefeated ? "击杀 " + next.kills + " · 首领已沉默" : next.bossSpawned ? "击杀 " + next.kills + " · 首领战" : "击杀 " + next.kills + " · 首领未唤醒";
   statusLabel.textContent = next.status;
 }

@@ -1,3 +1,5 @@
+import type { SchoolId } from "./content";
+
 export type CreedId = "truth" | "human" | "order";
 
 export type GameMode = "menu" | "playing" | "event" | "victory" | "defeat";
@@ -16,6 +18,7 @@ export interface Creed {
 export interface GameState {
   mode: GameMode;
   creed: Creed | null;
+  sequenceId: SchoolId | null;
   elapsed: number;
   life: number;
   steam: number;
@@ -67,6 +70,7 @@ export function createInitialState(): GameState {
   return {
     mode: "menu",
     creed: null,
+    sequenceId: null,
     elapsed: 0,
     life: 100,
     steam: 18,
