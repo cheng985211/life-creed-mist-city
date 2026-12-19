@@ -90,6 +90,8 @@ h2 { font-size: clamp(28px, 5vw, 44px); }
   #game-root { width: 100vw; min-height: 56.25vw; }
 }
 
+#touch-controls.hidden { display: none; }
+
 @media (pointer: coarse), (max-width: 900px) {
   body { overflow: hidden; }
   #mobile-controls { display: block; }

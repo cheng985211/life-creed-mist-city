@@ -31,6 +31,10 @@ npm run dev
 
 Sculta 只在构建时运行，浏览器原型不会把它打进运行时包。上游项目使用 GPL-3.0-or-later，发布商业版本前需要重新检查许可边界；具体记录见 docs/SCULTA_PIPELINE.md 和 tools/sculta/NOTICE.md。
 
+## GitHub Pages
+
+仓库包含 .github/workflows/deploy-pages.yml。推送到 main 后会自动构建 dist/ 并部署到 GitHub Pages；Vite 使用相对资源路径，因此放在项目子路径下也能直接打开。
+
 ## 设计边界
 
 本原型只抽取蒸汽机械、神秘学、认知污染和宇宙恐怖等通用母题，不使用其他作品的角色、神名、途径、序列或专有设定。
