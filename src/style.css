@@ -1,0 +1,107 @@
+:root {
+  color-scheme: dark;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #07090d;
+  color: #efe5d2;
+  --amber: #dca85c;
+  --amber-dark: #7a4d26;
+  --ink: #090b10;
+  --panel: rgba(10, 13, 20, 0.92);
+  --line: rgba(220, 168, 92, 0.35);
+  --cyan: #6fc8c1;
+  --red: #d36b62;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #07090d; }
+body { overflow: hidden; }
+button { font: inherit; }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+#app-shell { min-height: 100vh; display: grid; place-items: center; position: relative; background: radial-gradient(circle at 50% 20%, #182026 0%, #090b10 58%, #050609 100%); }
+#game-root { width: min(100vw, 1280px); aspect-ratio: 16 / 9; position: relative; box-shadow: 0 0 0 1px rgba(220, 168, 92, 0.18), 0 20px 90px rgba(0,0,0,.6); }
+#game-root canvas { display: block; width: 100%; height: 100%; }
+
+#hud { position: absolute; inset: 0; pointer-events: none; padding: 22px 28px; text-shadow: 0 2px 5px rgba(0,0,0,.7); }
+.hud-topline, .hud-bottomline { display: flex; justify-content: space-between; align-items: center; gap: 16px; letter-spacing: .08em; color: #f1d5a3; font-size: 14px; }
+.hud-title { opacity: .9; }
+#run-clock { color: var(--cyan); }
+.hud-bars { display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr)); gap: 10px; max-width: 720px; margin-top: 16px; }
+.bar-wrap { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #c6b9a6; }
+.bar { height: 7px; border: 1px solid rgba(255,255,255,.15); background: rgba(0,0,0,.55); margin-top: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 50%; transition: width .12s ease; }
+.bar.life i { background: linear-gradient(90deg, #8f3839, #de7467); }
+.bar.steam i { background: linear-gradient(90deg, #9d5b29, #e9b66b); }
+.bar.clarity i { background: linear-gradient(90deg, #3c6c82, #80d6cf); }
+.bar.pollution i { background: linear-gradient(90deg, #4a395d, #ba78bb); }
+.hud-bottomline { position: absolute; bottom: 22px; left: 28px; right: 28px; color: #ccbda8; }
+#run-stats { color: #d6ac70; }
+#status-label { color: #9cb3ac; }
+
+.modal-shell { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100vw - 36px)); padding: 34px 38px; background: linear-gradient(150deg, rgba(20, 24, 31, .96), rgba(7, 9, 14, .96)); border: 1px solid var(--line); box-shadow: 0 24px 90px rgba(0,0,0,.6), inset 0 0 50px rgba(220,168,92,.03); }
+.modal-shell::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(220,168,92,.08); pointer-events: none; }
+.panel-eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 16px; }
+h1, h2 { margin: 0; color: #f3d7a6; font-weight: 500; letter-spacing: .04em; }
+h1 { font-size: clamp(46px, 7vw, 78px); line-height: .95; }
+h2 { font-size: clamp(28px, 5vw, 44px); }
+.subtitle, .modal-shell p { color: #c4b9aa; line-height: 1.75; max-width: 580px; }
+.creed-grid, .event-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+.creed-card, .event-card { min-height: 150px; text-align: left; color: #ecd9b7; background: rgba(30, 32, 36, .75); border: 1px solid rgba(220,168,92,.28); padding: 16px; cursor: pointer; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+.creed-card:hover, .event-card:hover { transform: translateY(-4px); border-color: var(--amber); background: rgba(61, 48, 37, .85); }
+.creed-card:active, .event-card:active { transform: translateY(-1px); }
+.creed-card strong, .event-card strong { display: block; color: var(--amber); font-size: 18px; margin-bottom: 10px; }
+.creed-card span, .event-card span { display: block; color: #b9aa98; line-height: 1.5; font-size: 13px; }
+.controls { margin: 24px 0 0; font-size: 12px; color: #958d85 !important; }
+.primary-button { margin-top: 20px; color: #110d09; background: var(--amber); border: 0; padding: 12px 18px; cursor: pointer; letter-spacing: .1em; }
+.primary-button:hover { background: #f1c887; }
+.hidden { display: none; }
+
+#touch-controls { display: none; position: absolute; z-index: 5; inset: auto 18px 18px; pointer-events: none; touch-action: none; }
+.touch-stick, .touch-aim { width: 112px; height: 112px; border: 1px solid rgba(220,168,92,.42); border-radius: 50%; background: rgba(9, 12, 18, .52); pointer-events: auto; touch-action: none; position: relative; }
+.touch-stick { position: absolute; left: 0; bottom: 0; }
+.touch-aim { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; color: rgba(239,229,210,.75); font-size: 12px; letter-spacing: .12em; }
+.touch-stick::after { content: "移动"; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(239,229,210,.45); font-size: 11px; letter-spacing: .12em; }
+#move-knob { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; transform: translate(0, 0); margin-left: -21px; margin-top: -21px; border-radius: 50%; background: rgba(220,168,92,.72); box-shadow: 0 0 18px rgba(220,168,92,.32); pointer-events: none; }
+.touch-action { position: absolute; right: 126px; bottom: 14px; min-width: 76px; min-height: 42px; border: 1px solid rgba(220,168,92,.54); color: #f5d9a4; background: rgba(47, 34, 24, .88); pointer-events: auto; touch-action: none; }
+
+#mobile-controls { display: none; position: absolute; inset: 0; z-index: 3; pointer-events: none; touch-action: none; }
+.touch-pad { position: absolute; width: 118px; height: 118px; border-radius: 50%; border: 1px solid rgba(220,168,92,.35); background: rgba(8, 12, 18, .48); pointer-events: auto; touch-action: none; box-shadow: inset 0 0 28px rgba(111,200,193,.08), 0 8px 26px rgba(0,0,0,.25); }
+.touch-pad-ring { position: absolute; inset: 17px; border: 1px solid rgba(111,200,193,.3); border-radius: 50%; }
+.touch-pad-knob { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px; border-radius: 50%; background: rgba(220,168,92,.82); box-shadow: 0 0 18px rgba(220,168,92,.35); pointer-events: none; }
+#mobile-joystick { left: max(16px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); }
+#mobile-aim { right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); }
+#mobile-aim .touch-pad-knob { background: rgba(111,200,193,.82); box-shadow: 0 0 18px rgba(111,200,193,.35); }
+#mobile-dash { position: absolute; right: max(148px, calc(env(safe-area-inset-right) + 132px)); bottom: max(27px, calc(env(safe-area-inset-bottom) + 9px)); width: 68px; height: 68px; border-radius: 50%; color: #110d09; background: rgba(220,168,92,.88); border: 1px solid rgba(255,236,190,.65); pointer-events: auto; touch-action: none; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+#mobile-dash:active { transform: scale(.94); background: #f1c887; }
+
+@media (max-width: 720px) {
+  #hud { padding: 14px; }
+  .hud-bars { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+  .hud-bottomline { left: 14px; right: 14px; bottom: 14px; }
+  .modal-shell { padding: 26px 22px; }
+  .creed-grid, .event-grid { grid-template-columns: 1fr; }
+  .creed-card, .event-card { min-height: auto; }
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  #touch-controls { display: block; }
+  #hud { padding-bottom: 146px; }
+  .hud-bottomline { bottom: 142px; }
+  #game-root { width: 100vw; min-height: 56.25vw; }
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  body { overflow: hidden; }
+  #mobile-controls { display: block; }
+  #game-root { width: 100vw; max-height: 100vh; }
+  .hud-topline { font-size: 11px; }
+  .hud-bottomline { gap: 8px; flex-wrap: wrap; font-size: 11px; }
+  .hud-bars { gap: 7px; margin-top: 10px; }
+  .bar-wrap { font-size: 9px; }
+  .modal-shell { width: min(94vw, 620px); max-height: 84vh; overflow: auto; padding: 24px 20px; }
+  .creed-grid, .event-grid { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+  .creed-card, .event-card { min-height: 0; padding: 13px; }
+  .creed-card strong, .event-card strong { font-size: 16px; margin-bottom: 6px; }
+  .creed-card span, .event-card span { font-size: 12px; }
+  .controls { margin-top: 14px; padding-bottom: 4px; }
+}

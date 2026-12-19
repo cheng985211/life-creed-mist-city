@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b10" />
+    <title>人生信条：雾都回响 · 垂直切片</title>
+  </head>
+  <body>
+    <main id="app-shell">
+      <div id="game-root"></div>
+      <section id="hud" aria-live="polite">
+        <div class="hud-topline">
+          <div class="hud-title">烟潮码头 · 第十三声钟响之前</div>
+          <div id="run-clock">00:00</div>
+        </div>
+        <div class="hud-bars">
+          <div class="bar-wrap"><span>生命</span><div class="bar life"><i id="life-fill"></i></div></div>
+          <div class="bar-wrap"><span>蒸汽压力</span><div class="bar steam"><i id="steam-fill"></i></div></div>
+          <div class="bar-wrap"><span>理智</span><div class="bar clarity"><i id="clarity-fill"></i></div></div>
+          <div class="bar-wrap"><span>污染</span><div class="bar pollution"><i id="pollution-fill"></i></div></div>
+        </div>
+        <div class="hud-bottomline">
+          <span id="creed-label">未立下信条</span>
+          <span id="run-stats">击杀 0 · 首领未唤醒</span>
+          <span id="status-label">等待记录员醒来</span>
+        </div>
+      </section>
+      <section id="start-panel" class="modal-shell">
+        <div class="panel-eyebrow">钟雾城 · 垂直切片 0.1</div>
+        <h1>人生信条</h1>
+        <p class="subtitle">每晚第十三声钟响，城市会删去一部分自己。你要用什么换取下一步真相？</p>
+        <div id="creed-options" class="creed-grid"></div>
+        <p class="controls">点选一张信条卡片立即开始 · 也可以按 1 / 2 / 3 · WASD 移动 · 鼠标瞄准 · 左键射击 · Space 冲刺</p>
+      </section>
+      <section id="event-panel" class="modal-shell hidden">
+        <div class="panel-eyebrow">异常记录 · 码头深处</div>
+        <h2>门后传来第二个钟声</h2>
+        <p>铁门没有锁。门缝里流出冷蓝色的雾，像有人在里面呼吸。</p>
+        <div id="event-options" class="event-grid"></div>
+      </section>
+      <section id="end-panel" class="modal-shell hidden">
+        <div class="panel-eyebrow" id="end-eyebrow">城市记忆已写入</div>
+        <h2 id="end-title"></h2>
+        <p id="end-copy"></p>
+        <button id="restart-button" class="primary-button">再次醒来</button>
+      </section>
+      <section id="touch-controls" aria-label="触屏操作">
+        <div id="move-stick" class="touch-stick" aria-label="移动摇杆"><span id="move-knob"></span></div>
+        <div id="aim-pad" class="touch-aim" aria-label="瞄准并射击"><span>瞄准</span></div>
+        <button id="dash-button" class="touch-action" type="button">冲刺</button>
+      </section>
+      <section id="mobile-controls" aria-label="移动端操作">
+        <div id="mobile-joystick" class="touch-pad" aria-label="移动摇杆">
+          <span class="touch-pad-ring"></span>
+          <span id="mobile-joystick-knob" class="touch-pad-knob"></span>
+        </div>
+        <div id="mobile-aim" class="touch-pad aim-pad" aria-label="拖动瞄准并射击">
+          <span class="touch-pad-ring"></span>
+          <span id="mobile-aim-knob" class="touch-pad-knob"></span>
+        </div>
+        <button id="mobile-dash" type="button" aria-label="冲刺">冲刺</button>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

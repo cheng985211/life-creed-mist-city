@@ -1,0 +1,25 @@
+units("m")
+pivot("base")
+
+dock_floor = box(12, 8, 0.4, at=(0, 0, 0.2))
+  | mat("salt_stained_slate", color=(0.07, 0.10, 0.13), metallic=0.18, roughness=0.78)
+
+warehouse_wall = box(0.6, 8, 4.5, at=(-5.7, 0, 2.45))
+  | mat("soot_black_brick", color=(0.11, 0.08, 0.08), metallic=0.05, roughness=0.9)
+
+pipe_bundle = cyl(0.35, 5.5, segs=24, at=[(-3.0, -2.0, 2.95), (-2.2, -2.0, 2.95), (-1.4, -2.0, 2.95)])
+  | mat("oxidized_copper", color=(0.22, 0.34, 0.30), metallic=0.78, roughness=0.3)
+
+gas_lamp = cyl(0.28, 2.6, segs=20, at=(3.6, -1.6, 1.5))
+  | mat("black_iron", color=(0.025, 0.03, 0.035), metallic=0.86, roughness=0.24)
+
+gas_lamp_cap = cyl(0.52, 0.16, segs=20, at=(3.6, -1.6, 2.83))
+  | mat("brass_cap", color=(0.56, 0.32, 0.08), metallic=0.9, roughness=0.22)
+
+ritual_plate = box(2.4, 2.4, 0.18, at=(1.2, 2.0, 0.52))
+  | cut(cyl(0.48, 0.5), at=(1.2, 2.0, 0.52))
+  | mat("ritual_brass", color=(0.44, 0.24, 0.07), metallic=0.92, roughness=0.2)
+
+mooring_gear = cyl(1.1, 0.24, segs=16, at=(-1.4, 2.4, 0.6))
+  | cut(cyl(0.34, 0.5), at=(-1.4, 2.4, 0.6))
+  | mat("wet_steel", color=(0.18, 0.22, 0.24), metallic=0.82, roughness=0.36)
